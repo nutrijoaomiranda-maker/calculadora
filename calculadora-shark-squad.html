@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Calorias e Macros | Shark Squad</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --navy: #0A1628;
+    --blue: #0066FF;
+    --blue-dim: rgba(0,102,255,0.12);
+    --white: #FFFFFF;
+    --gray: rgba(255,255,255,0.6);
+    --gray-dim: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.1);
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  .wrap { max-width: 680px; margin: 0 auto; }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 32px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+  }
+
+  .brand {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--blue);
+    margin-bottom: 16px;
+  }
+
+  header h1 {
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  header p {
+    font-size: 15px;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  /* SEARCH */
+  .search-block { margin-bottom: 28px; }
+
+  .search-block label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  input[type="text"], input[type="number"] {
+    background: var(--gray-dim);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    padding: 13px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input[type="text"]:focus, input[type="number"]:focus {
+    border-color: var(--blue);
+  }
+
+  input[type="text"]::placeholder { color: rgba(255,255,255,0.3); }
+
+  .qty-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    align-items: center;
+  }
+
+  .qty-row input { flex: 1; }
+
+  .qty-label {
+    font-size: 14px;
+    color: var(--gray);
+    white-space: nowrap;
+  }
+
+  .btn-add {
+    background: var(--blue);
+    border: none;
+    border-radius: var(--radius);
+    color: var(--white);
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 13px 20px;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-add:hover { background: #0052CC; }
+  .btn-add:disabled { background: rgba(0,102,255,0.3); cursor: not-allowed; }
+
+  /* DROPDOWN */
+  #suggestions {
+    background: #0D1E38;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-top: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+    display: none;
+  }
+
+  .sug-item {
+    cursor: pointer;
+    padding: 11px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .sug-item:last-child { border-bottom: none; }
+  .sug-item:hover { background: var(--blue-dim); }
+  .sug-item span { color: var(--gray); font-size: 12px; margin-left: 8px; }
+
+  /* SELECTED FOOD */
+  .selected-food {
+    background: var(--blue-dim);
+    border: 1px solid rgba(0,102,255,0.3);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    display: none;
+  }
+
+  /* LIST */
+  .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .list-header h2 {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .btn-clear {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--gray);
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    padding: 6px 12px;
+    transition: all 0.2s;
+  }
+
+  .btn-clear:hover { border-color: #FF4D4D; color: #FF4D4D; }
+
+  .food-item {
+    background: var(--gray-dim);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    padding: 12px 16px;
+  }
+
+  .food-item-info { flex: 1; }
+  .food-item-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .food-item-macros { font-size: 12px; color: var(--gray); }
+
+  .food-item-kcal {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--blue);
+    white-space: nowrap;
+  }
+
+  .btn-remove {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.3);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+
+  .btn-remove:hover { color: #FF4D4D; }
+
+  /* TOTALS */
+  .totals {
+    background: linear-gradient(135deg, rgba(0,102,255,0.15), rgba(0,102,255,0.05));
+    border: 1px solid rgba(0,102,255,0.3);
+    border-radius: var(--radius);
+    margin-top: 20px;
+    padding: 24px;
+  }
+
+  .totals h3 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 20px;
+  }
+
+  .total-kcal {
+    font-size: 52px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .total-kcal span { font-size: 20px; font-weight: 500; color: var(--gray); }
+
+  .macros-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .macro-card {
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .macro-card .val {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .macro-card .lbl {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  .macro-card.prot .val { color: #4DB8FF; }
+  .macro-card.carb .val { color: #FFB74D; }
+  .macro-card.fat .val  { color: #FF7043; }
+
+  /* CTA */
+  .cta-box {
+    margin-top: 32px;
+    background: var(--gray-dim);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+  }
+
+  .cta-box p {
+    font-size: 15px;
+    color: var(--gray);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .cta-box strong { color: var(--white); }
+
+  .btn-cta {
+    background: var(--blue);
+    border: none;
+    border-radius: var(--radius);
+    color: var(--white);
+    cursor: pointer;
+    display: inline-block;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 14px 28px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .btn-cta:hover { background: #0052CC; }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.25);
+    line-height: 1.7;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px;
+    color: rgba(255,255,255,0.2);
+    font-size: 14px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+
+  @media (max-width: 480px) {
+    .macros-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .macro-card { padding: 10px 8px; }
+    .macro-card .val { font-size: 20px; }
+    .total-kcal { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">SHARK SQUAD</div>
+    <h1>Calculadora de Calorias e Macros</h1>
+    <p>Busque um alimento, informe a quantidade e veja os valores nutricionais.<br>Dados da Tabela TACO — UNICAMP (referência oficial brasileira).</p>
+  </header>
+
+  <!-- SEARCH -->
+  <div class="search-block">
+    <label>Buscar alimento</label>
+    <div class="search-row">
+      <input type="text" id="search" placeholder="Ex: arroz branco, frango, ovo..." autocomplete="off">
+    </div>
+    <div id="suggestions"></div>
+    <div class="selected-food" id="selected-food"></div>
+    <div class="qty-row">
+      <input type="number" id="qty" placeholder="100" min="1" max="2000" value="100">
+      <span class="qty-label">gramas</span>
+      <button class="btn-add" id="btn-add" disabled>+ Adicionar</button>
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div class="list-header">
+    <h2>Refeição</h2>
+    <button class="btn-clear" id="btn-clear">Limpar tudo</button>
+  </div>
+  <div id="food-list"><div class="empty-state">Nenhum alimento adicionado ainda.</div></div>
+
+  <!-- TOTALS -->
+  <div class="totals" id="totals" style="display:none">
+    <h3>Total do dia</h3>
+    <div class="total-kcal" id="total-kcal">0 <span>kcal</span></div>
+    <div class="macros-grid">
+      <div class="macro-card prot">
+        <div class="val" id="total-prot">0g</div>
+        <div class="lbl">Proteína</div>
+      </div>
+      <div class="macro-card carb">
+        <div class="val" id="total-carb">0g</div>
+        <div class="lbl">Carboidrato</div>
+      </div>
+      <div class="macro-card fat">
+        <div class="val" id="total-fat">0g</div>
+        <div class="lbl">Gordura</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-box">
+    <p>Saber o que você come é o primeiro passo.<br><strong>Mas saber se esses números estão alinhados com o seu objetivo é outro nível.</strong></p>
+    <a class="btn-cta" href="https://wa.me/5521995289859?text=Ol%C3%A1%20Jo%C3%A3o%2C%20usei%20a%20calculadora%20de%20macros%20e%20quero%20entender%20se%20minha%20alimenta%C3%A7%C3%A3o%20est%C3%A1%20alinhada%20com%20meu%20objetivo." target="_blank">Entender meus números →</a>
+  </div>
+
+  <div class="footer-note">
+    Dados baseados na Tabela TACO 4ª edição — NEPA/UNICAMP com apoio do Ministério da Saúde.<br>
+    Valores por 100g de porção comestível. Esta calculadora tem caráter educacional e não substitui avaliação nutricional profissional.
+  </div>
+
+</div>
+
+<script>
+// BASE TACO — 120 alimentos mais consumidos (valores por 100g)
+// Fonte: TACO 4ª edição, NEPA/UNICAMP
+// Formato: [nome, kcal, proteína(g), carboidrato(g), gordura(g)]
+const TACO = [
+  ["Arroz branco cozido", 128, 2.5, 28.1, 0.2],
+  ["Arroz integral cozido", 124, 2.6, 25.8, 1.0],
+  ["Feijão preto cozido", 77, 4.5, 14.0, 0.5],
+  ["Feijão carioca cozido", 76, 4.8, 13.6, 0.5],
+  ["Lentilha cozida", 93, 6.3, 15.6, 0.5],
+  ["Grão-de-bico cozido", 129, 5.0, 24.8, 2.1],
+  ["Frango peito grelhado", 163, 31.5, 0.0, 3.2],
+  ["Frango coxa cozida", 149, 14.8, 0.0, 9.7],
+  ["Carne bovina patinho cozido", 219, 30.7, 0.0, 10.5],
+  ["Carne bovina acém cozido", 246, 26.7, 0.0, 15.1],
+  ["Carne bovina alcatra grelhada", 214, 28.3, 0.0, 10.7],
+  ["Carne bovina filé mignon grelhado", 186, 29.1, 0.0, 7.3],
+  ["Ovo de galinha inteiro cozido", 146, 13.3, 0.6, 9.5],
+  ["Ovo de galinha clara cozida", 52, 11.0, 0.8, 0.0],
+  ["Ovo de galinha gema cozida", 322, 15.9, 1.0, 28.1],
+  ["Salmão grelhado", 183, 23.8, 0.0, 9.4],
+  ["Atum em água escorrido", 113, 25.5, 0.0, 0.7],
+  ["Tilápia cozida", 96, 20.1, 0.0, 1.7],
+  ["Sardinha assada", 227, 27.0, 0.0, 12.8],
+  ["Camarão cozido", 105, 22.4, 0.0, 1.7],
+  ["Leite integral", 61, 3.2, 4.5, 3.3],
+  ["Leite desnatado", 35, 3.4, 4.9, 0.2],
+  ["Iogurte integral", 66, 3.7, 4.9, 3.3],
+  ["Iogurte desnatado", 43, 4.1, 6.3, 0.2],
+  ["Queijo mussarela", 315, 21.9, 2.7, 24.1],
+  ["Queijo cottage", 97, 12.5, 3.5, 3.9],
+  ["Queijo minas frescal", 264, 17.4, 3.0, 20.2],
+  ["Requeijão cremoso", 240, 8.4, 5.2, 21.0],
+  ["Whey protein concentrado", 380, 75.0, 8.0, 6.0],
+  ["Batata inglesa cozida", 52, 1.2, 11.9, 0.1],
+  ["Batata doce cozida", 77, 0.9, 18.4, 0.1],
+  ["Mandioca cozida", 125, 0.6, 30.1, 0.1],
+  ["Macarrão cozido", 130, 4.3, 26.9, 0.5],
+  ["Pão francês", 300, 8.0, 58.6, 3.1],
+  ["Pão integral", 253, 8.1, 47.2, 3.3],
+  ["Aveia em flocos", 394, 13.9, 66.6, 8.5],
+  ["Granola", 436, 9.0, 67.0, 16.0],
+  ["Tapioca crua", 345, 0.2, 85.6, 0.1],
+  ["Banana prata", 98, 1.3, 26.0, 0.1],
+  ["Banana nanica", 92, 1.4, 23.8, 0.1],
+  ["Maçã com casca", 56, 0.3, 15.2, 0.1],
+  ["Mamão formosa", 45, 0.5, 11.8, 0.1],
+  ["Manga tommy", 64, 0.9, 16.7, 0.3],
+  ["Laranja pera", 37, 1.0, 8.9, 0.1],
+  ["Uva itália", 68, 1.0, 17.5, 0.5],
+  ["Abacate", 96, 1.2, 6.0, 8.4],
+  ["Morango", 30, 0.8, 7.1, 0.3],
+  ["Abacaxi", 48, 0.9, 12.3, 0.1],
+  ["Melancia", 33, 0.7, 7.9, 0.4],
+  ["Melão", 29, 0.8, 6.4, 0.2],
+  ["Alface crespa crua", 11, 1.3, 1.7, 0.2],
+  ["Alface americana crua", 11, 1.3, 1.7, 0.2],
+  ["Tomate cru", 15, 1.1, 3.1, 0.2],
+  ["Cenoura crua", 34, 1.3, 7.7, 0.2],
+  ["Chuchu cozido", 15, 0.6, 3.5, 0.1],
+  ["Abobrinha cozida", 10, 0.9, 1.8, 0.1],
+  ["Brócolis cozido", 25, 2.9, 3.0, 0.6],
+  ["Couve refogada", 36, 2.5, 4.5, 1.2],
+  ["Espinafre cozido", 28, 3.0, 3.7, 0.6],
+  ["Cebola crua", 34, 1.2, 7.7, 0.2],
+  ["Pimentão verde cru", 21, 1.3, 4.4, 0.2],
+  ["Pepino cru", 13, 0.7, 2.9, 0.1],
+  ["Beterraba cozida", 43, 1.5, 9.5, 0.1],
+  ["Milho cozido", 74, 2.1, 16.3, 1.3],
+  ["Ervilha em conserva", 44, 3.0, 7.1, 0.4],
+  ["Palmito em conserva", 28, 2.4, 3.9, 0.5],
+  ["Azeite de oliva extravirgem", 884, 0.0, 0.0, 100.0],
+  ["Óleo de soja", 884, 0.0, 0.0, 100.0],
+  ["Manteiga com sal", 736, 0.4, 0.0, 83.2],
+  ["Margarina", 723, 0.2, 0.6, 80.0],
+  ["Açúcar refinado", 394, 0.0, 99.5, 0.0],
+  ["Mel", 309, 0.3, 84.0, 0.0],
+  ["Chocolate meio amargo 70%", 567, 7.0, 42.0, 44.0],
+  ["Chocolate ao leite", 545, 7.7, 57.8, 32.6],
+  ["Amendoim torrado sem sal", 592, 24.4, 20.4, 47.5],
+  ["Castanha do Pará", 643, 14.3, 15.1, 63.5],
+  ["Castanha de caju torrada", 570, 17.4, 32.7, 42.2],
+  ["Amêndoa", 579, 21.1, 19.7, 48.4],
+  ["Nozes", 620, 14.3, 13.5, 59.4],
+  ["Pasta de amendoim integral", 576, 25.1, 20.3, 46.5],
+  ["Quinoa cozida", 120, 4.4, 21.3, 1.9],
+  ["Grão-de-bico cozido", 164, 8.9, 27.4, 2.6],
+  ["Soja cozida", 141, 12.5, 8.4, 7.7],
+  ["Tofu", 76, 8.1, 1.9, 4.8],
+  ["Carne moída bovina cozida", 200, 24.4, 0.0, 11.1],
+  ["Linguiça de frango grelhada", 179, 14.8, 0.0, 13.6],
+  ["Presunto cozido", 109, 15.2, 2.3, 4.5],
+  ["Peito de peru defumado", 109, 18.2, 2.3, 3.1],
+  ["Bacon frito", 541, 11.6, 1.0, 55.1],
+  ["Salsicha cozida", 227, 11.5, 2.3, 19.7],
+  ["Pizza mussarela fatia", 263, 10.5, 32.0, 10.4],
+  ["Hambúrguer bovino grelhado", 245, 23.5, 0.0, 16.5],
+  ["Batata frita", 272, 3.3, 35.7, 13.5],
+  ["Coca-cola", 42, 0.0, 10.6, 0.0],
+  ["Suco de laranja natural", 38, 0.9, 9.1, 0.1],
+  ["Café sem açúcar", 2, 0.3, 0.3, 0.0],
+  ["Cerveja", 46, 0.3, 3.6, 0.0],
+  ["Vinho tinto seco", 85, 0.1, 2.7, 0.0],
+  ["Biscoito salgado", 461, 8.5, 66.7, 18.4],
+  ["Biscoito recheado", 483, 5.3, 69.8, 21.3],
+  ["Arroz à grega cozido", 137, 2.7, 28.8, 1.5],
+  ["Maionese", 659, 1.4, 3.8, 70.6],
+  ["Mostarda", 67, 4.0, 5.8, 3.3],
+  ["Ketchup", 96, 1.5, 22.9, 0.2],
+  ["Molho shoyu", 49, 4.9, 5.6, 0.1],
+  ["Farinha de trigo integral", 333, 13.5, 67.1, 2.5],
+  ["Farinha de aveia", 394, 13.9, 66.6, 8.5],
+  ["Proteína de soja texturizada seca", 336, 50.0, 28.0, 1.2],
+  ["Cream cheese", 274, 6.5, 3.8, 26.4],
+  ["Creme de leite", 228, 2.3, 3.3, 23.0],
+  ["Leite de coco", 185, 1.8, 4.1, 19.0],
+  ["Tempero caseiro", 15, 0.5, 2.5, 0.3],
+];
+
+let selectedFood = null;
+let foods = [];
+
+const searchEl = document.getElementById('search');
+const sugEl = document.getElementById('suggestions');
+const selectedFoodEl = document.getElementById('selected-food');
+const qtyEl = document.getElementById('qty');
+const btnAdd = document.getElementById('btn-add');
+const foodList = document.getElementById('food-list');
+const totalsEl = document.getElementById('totals');
+const btnClear = document.getElementById('btn-clear');
+
+function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+
+searchEl.addEventListener('input', () => {
+  const q = norm(searchEl.value.trim());
+  selectedFood = null;
+  selectedFoodEl.style.display = 'none';
+  btnAdd.disabled = true;
+
+  if (q.length < 2) { sugEl.style.display = 'none'; return; }
+
+  const hits = TACO.filter(f => norm(f[0]).includes(q)).slice(0, 10);
+  if (!hits.length) { sugEl.style.display = 'none'; return; }
+
+  sugEl.innerHTML = hits.map((f,i) =>
+    `<div class="sug-item" data-i="${TACO.indexOf(f)}">${f[0]} <span>${f[1]} kcal/100g</span></div>`
+  ).join('');
+  sugEl.style.display = 'block';
+
+  sugEl.querySelectorAll('.sug-item').forEach(el => {
+    el.onclick = () => {
+      const idx = parseInt(el.dataset.i);
+      selectedFood = TACO[idx];
+      searchEl.value = selectedFood[0];
+      sugEl.style.display = 'none';
+      selectedFoodEl.textContent = `✓ ${selectedFood[0]}`;
+      selectedFoodEl.style.display = 'block';
+      btnAdd.disabled = false;
+      qtyEl.focus();
+    };
+  });
+});
+
+document.addEventListener('click', e => {
+  if (!sugEl.contains(e.target) && e.target !== searchEl) sugEl.style.display = 'none';
+});
+
+btnAdd.onclick = addFood;
+qtyEl.addEventListener('keydown', e => { if (e.key === 'Enter') addFood(); });
+
+function addFood() {
+  if (!selectedFood) return;
+  const qty = parseFloat(qtyEl.value) || 100;
+  const f = selectedFood;
+  const mult = qty / 100;
+  foods.push({
+    name: f[0],
+    qty,
+    kcal: f[1] * mult,
+    prot: f[2] * mult,
+    carb: f[3] * mult,
+    fat: f[4] * mult,
+  });
+  renderList();
+  searchEl.value = '';
+  selectedFood = null;
+  selectedFoodEl.style.display = 'none';
+  btnAdd.disabled = true;
+  qtyEl.value = 100;
+  searchEl.focus();
+}
+
+function renderList() {
+  if (!foods.length) {
+    foodList.innerHTML = '<div class="empty-state">Nenhum alimento adicionado ainda.</div>';
+    totalsEl.style.display = 'none';
+    return;
+  }
+
+  foodList.innerHTML = foods.map((f,i) => `
+    <div class="food-item">
+      <div class="food-item-info">
+        <div class="food-item-name">${f.name} <span style="color:var(--gray);font-weight:400;">(${f.qty}g)</span></div>
+        <div class="food-item-macros">P: ${f.prot.toFixed(1)}g &nbsp;·&nbsp; C: ${f.carb.toFixed(1)}g &nbsp;·&nbsp; G: ${f.fat.toFixed(1)}g</div>
+      </div>
+      <div class="food-item-kcal">${Math.round(f.kcal)} kcal</div>
+      <button class="btn-remove" onclick="removeFood(${i})">×</button>
+    </div>
+  `).join('');
+
+  const tot = foods.reduce((acc,f) => {
+    acc.kcal += f.kcal; acc.prot += f.prot; acc.carb += f.carb; acc.fat += f.fat; return acc;
+  }, {kcal:0, prot:0, carb:0, fat:0});
+
+  document.getElementById('total-kcal').innerHTML = `${Math.round(tot.kcal)} <span>kcal</span>`;
+  document.getElementById('total-prot').textContent = tot.prot.toFixed(1)+'g';
+  document.getElementById('total-carb').textContent = tot.carb.toFixed(1)+'g';
+  document.getElementById('total-fat').textContent = tot.fat.toFixed(1)+'g';
+  totalsEl.style.display = 'block';
+}
+
+function removeFood(i) {
+  foods.splice(i,1);
+  renderList();
+}
+
+btnClear.onclick = () => {
+  foods = [];
+  renderList();
+};
+</script>
+</body>
+</html>
