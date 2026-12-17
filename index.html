@@ -1,644 +1,333 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculadora de Calorias e Macros | Shark Squad</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
-
-  :root {
-    --navy: #0A1628;
-    --blue: #0066FF;
-    --blue-dim: rgba(0,102,255,0.12);
-    --white: #FFFFFF;
-    --gray: rgba(255,255,255,0.6);
-    --gray-dim: rgba(255,255,255,0.06);
-    --border: rgba(255,255,255,0.1);
-    --radius: 12px;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    font-family: 'Montserrat', sans-serif;
-    background: var(--navy);
-    color: var(--white);
-    min-height: 100vh;
-    padding: 24px 16px 48px;
-  }
-
-  .wrap { max-width: 680px; margin: 0 auto; }
-
-  /* HEADER */
-  header {
-    text-align: center;
-    padding: 32px 0 40px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 36px;
-  }
-
-  .brand {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    color: var(--blue);
-    margin-bottom: 16px;
-  }
-
-  header h1 {
-    font-size: clamp(24px, 5vw, 34px);
-    font-weight: 800;
-    line-height: 1.2;
-    margin-bottom: 10px;
-  }
-
-  header p {
-    font-size: 15px;
-    color: var(--gray);
-    line-height: 1.6;
-  }
-
-  /* SEARCH */
-  .search-block { margin-bottom: 28px; }
-
-  .search-block label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--gray);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-
-  .search-row {
-    display: flex;
-    gap: 10px;
-  }
-
-  input[type="text"], input[type="number"] {
-    background: var(--gray-dim);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--white);
-    font-family: 'Montserrat', sans-serif;
-    font-size: 15px;
-    padding: 13px 16px;
-    outline: none;
-    transition: border-color 0.2s;
-    width: 100%;
-  }
-
-  input[type="text"]:focus, input[type="number"]:focus {
-    border-color: var(--blue);
-  }
-
-  input[type="text"]::placeholder { color: rgba(255,255,255,0.3); }
-
-  .qty-row {
-    display: flex;
-    gap: 10px;
-    margin-top: 10px;
-    align-items: center;
-  }
-
-  .qty-row input { flex: 1; }
-
-  .qty-label {
-    font-size: 14px;
-    color: var(--gray);
-    white-space: nowrap;
-  }
-
-  .btn-add {
-    background: var(--blue);
-    border: none;
-    border-radius: var(--radius);
-    color: var(--white);
-    cursor: pointer;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 14px;
-    font-weight: 700;
-    padding: 13px 20px;
-    transition: background 0.2s;
-    white-space: nowrap;
-  }
-
-  .btn-add:hover { background: #0052CC; }
-  .btn-add:disabled { background: rgba(0,102,255,0.3); cursor: not-allowed; }
-
-  /* DROPDOWN */
-  #suggestions {
-    background: #0D1E38;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    margin-top: 6px;
-    max-height: 220px;
-    overflow-y: auto;
-    display: none;
-  }
-
-  .sug-item {
-    cursor: pointer;
-    padding: 11px 16px;
-    font-size: 14px;
-    border-bottom: 1px solid var(--border);
-    transition: background 0.15s;
-  }
-
-  .sug-item:last-child { border-bottom: none; }
-  .sug-item:hover { background: var(--blue-dim); }
-  .sug-item span { color: var(--gray); font-size: 12px; margin-left: 8px; }
-
-  /* SELECTED FOOD */
-  .selected-food {
-    background: var(--blue-dim);
-    border: 1px solid rgba(0,102,255,0.3);
-    border-radius: var(--radius);
-    padding: 12px 16px;
-    margin-top: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    display: none;
-  }
-
-  /* LIST */
-  .list-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-
-  .list-header h2 {
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  .btn-clear {
-    background: none;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--gray);
-    cursor: pointer;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 12px;
-    padding: 6px 12px;
-    transition: all 0.2s;
-  }
-
-  .btn-clear:hover { border-color: #FF4D4D; color: #FF4D4D; }
-
-  .food-item {
-    background: var(--gray-dim);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 8px;
-    padding: 12px 16px;
-  }
-
-  .food-item-info { flex: 1; }
-  .food-item-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
-  .food-item-macros { font-size: 12px; color: var(--gray); }
-
-  .food-item-kcal {
-    font-size: 18px;
-    font-weight: 800;
-    color: var(--blue);
-    white-space: nowrap;
-  }
-
-  .btn-remove {
-    background: none;
-    border: none;
-    color: rgba(255,255,255,0.3);
-    cursor: pointer;
-    font-size: 18px;
-    padding: 4px;
-    transition: color 0.2s;
-  }
-
-  .btn-remove:hover { color: #FF4D4D; }
-
-  /* TOTALS */
-  .totals {
-    background: linear-gradient(135deg, rgba(0,102,255,0.15), rgba(0,102,255,0.05));
-    border: 1px solid rgba(0,102,255,0.3);
-    border-radius: var(--radius);
-    margin-top: 20px;
-    padding: 24px;
-  }
-
-  .totals h3 {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--gray);
-    margin-bottom: 20px;
-  }
-
-  .total-kcal {
-    font-size: 52px;
-    font-weight: 800;
-    color: var(--white);
-    line-height: 1;
-    margin-bottom: 4px;
-  }
-
-  .total-kcal span { font-size: 20px; font-weight: 500; color: var(--gray); }
-
-  .macros-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-top: 20px;
-  }
-
-  .macro-card {
-    background: rgba(255,255,255,0.04);
-    border-radius: 10px;
-    padding: 14px;
-    text-align: center;
-  }
-
-  .macro-card .val {
-    font-size: 24px;
-    font-weight: 800;
-    margin-bottom: 4px;
-  }
-
-  .macro-card .lbl {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--gray);
-  }
-
-  .macro-card.prot .val { color: #4DB8FF; }
-  .macro-card.carb .val { color: #FFB74D; }
-  .macro-card.fat .val  { color: #FF7043; }
-
-  /* CTA */
-  .cta-box {
-    margin-top: 32px;
-    background: var(--gray-dim);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    text-align: center;
-  }
-
-  .cta-box p {
-    font-size: 15px;
-    color: var(--gray);
-    line-height: 1.6;
-    margin-bottom: 16px;
-  }
-
-  .cta-box strong { color: var(--white); }
-
-  .btn-cta {
-    background: var(--blue);
-    border: none;
-    border-radius: var(--radius);
-    color: var(--white);
-    cursor: pointer;
-    display: inline-block;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 15px;
-    font-weight: 700;
-    padding: 14px 28px;
-    text-decoration: none;
-    transition: background 0.2s;
-  }
-
-  .btn-cta:hover { background: #0052CC; }
-
-  .footer-note {
-    text-align: center;
-    margin-top: 32px;
-    font-size: 12px;
-    color: rgba(255,255,255,0.25);
-    line-height: 1.7;
-  }
-
-  .empty-state {
-    text-align: center;
-    padding: 32px;
-    color: rgba(255,255,255,0.2);
-    font-size: 14px;
-    border: 1px dashed var(--border);
-    border-radius: var(--radius);
-  }
-
-  @media (max-width: 480px) {
-    .macros-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .macro-card { padding: 10px 8px; }
-    .macro-card .val { font-size: 20px; }
-    .total-kcal { font-size: 40px; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Calorias e Macros | Shark Squad</title>
+  <meta name="description" content="Calcule calorias, proteínas, carboidratos e gorduras do que você come. Base TACO com 595 alimentos e medidas caseiras.">
+  <meta name="theme-color" content="#4A3220">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face{font-family:T;src:url(fonts/Oswald.woff2) format('woff2');font-weight:200 700;font-display:swap}
+    @font-face{font-family:M;src:url(fonts/CourierPrime-400.woff2) format('woff2');font-weight:400;font-display:swap}
+    @font-face{font-family:M;src:url(fonts/CourierPrime-700.woff2) format('woff2');font-weight:700;font-display:swap}
+    @font-face{font-family:C;src:url(fonts/VT323.woff2) format('woff2');font-display:swap}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--papel:#F1E6CC;--ficha:#FBF4E2;--tinta:#33261A;--marrom:#5A3B22;--marrom2:#3A271A;--mostarda:#D49A1F;--laranja:#C2551C;--ambar:#FFB33A;--crt:#1C150D;--moldura:#6F5F3C;--linha:#C9B58E;--q:#7A6448}
+    html{background:#2A1D13}
+    body{min-height:100dvh;color:var(--tinta);font-family:M,'Courier New',monospace;display:flex;justify-content:center;padding:18px 12px 34px;
+      background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 46px),linear-gradient(180deg,#4A3220,#2A1D13 75%)}
+    .doc{width:100%;max-width:440px;background:var(--papel);border:3px solid var(--marrom2);border-radius:6px;overflow:visible;
+      box-shadow:0 0 0 5px #6B4A2C,0 0 0 7px var(--marrom2),0 18px 40px rgba(0,0,0,.55);
+      background-image:radial-gradient(rgba(90,59,34,.07) 1px,transparent 1.2px);background-size:12px 11px}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit;color:inherit;cursor:pointer}
+    /* console */
+    .console{position:relative;border-radius:3px 3px 0 0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 3px,transparent 3px 22px),linear-gradient(180deg,#6B4A2C,#4A3220);padding:16px 16px 18px;border-bottom:5px solid var(--mostarda)}
+    .console::after{content:'';position:absolute;left:0;right:0;bottom:-11px;height:6px;background:repeating-linear-gradient(90deg,var(--mostarda) 0 90px,var(--laranja) 90px 130px,var(--marrom) 130px 150px)}
+    .row{display:flex;align-items:center;gap:14px}
+    .tv{flex:0 0 72px;height:60px;border-radius:11px;background:#8A7650;padding:5px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 3px 0 rgba(0,0,0,.35)}
+    .tv .scr{width:100%;height:100%;border-radius:8px;background:var(--crt);box-shadow:inset 0 0 12px #000;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .scr::after,.crt::after,.mon::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px);pointer-events:none}
+    .tv img{width:46px;image-rendering:pixelated;filter:sepia(1) saturate(6) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 4px rgba(255,179,58,.6))}
+    .brand .d{font-size:10.5px;letter-spacing:.12em;color:var(--mostarda);text-transform:uppercase}
+    .brand h1{margin-top:5px;font:600 23px/1.05 T,'Arial Narrow',sans-serif;letter-spacing:.1em;color:#F6E7C4;text-transform:uppercase}
+    .brand .o{margin-top:4px;font-size:10.5px;letter-spacing:.08em;color:rgba(246,231,196,.7);text-transform:uppercase}
+    .back{display:inline-block;margin-bottom:12px;font:600 10.5px/1 T,sans-serif;letter-spacing:.12em;color:rgba(246,231,196,.75);text-transform:uppercase}
+    .back:hover{color:#F6E7C4}
+    .crt{position:relative;margin-top:14px;background:var(--crt);border-radius:9px;padding:10px 14px 9px;box-shadow:inset 0 0 10px #000,0 0 0 4px var(--moldura),0 0 0 6px var(--marrom2);overflow:hidden;
+      font:400 20px/1.15 C,monospace;color:var(--ambar);text-shadow:0 0 6px rgba(255,179,58,.55)}
+    .crt .k{color:rgba(255,179,58,.6);font-size:17px}
+    .cur{display:inline-block;width:10px;height:17px;background:var(--ambar);vertical-align:-2px;margin-left:4px;animation:blink 1s steps(2,start) infinite}
+    .body{padding:22px 16px 18px}
+    .sec{display:flex;align-items:center;gap:10px;margin:26px 0 12px;padding-bottom:7px;border-bottom:2px solid var(--tinta)}
+    .sec:first-child{margin-top:6px}
+    .sec b{background:var(--mostarda);color:var(--tinta);font:600 11px/1 T,sans-serif;letter-spacing:.08em;padding:5px 6px}
+    .sec span{font:600 16px/1 T,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+    .sec em{margin-left:auto;font:400 11px/1 M,monospace;color:var(--q);font-style:normal}
+    /* ficha */
+    .ficha{position:relative;background:var(--ficha);border:2px solid var(--marrom);border-radius:3px;box-shadow:3px 3px 0 rgba(42,29,19,.28);padding:14px 12px 12px}
+    .lbl{display:block;font:600 10px/1 T,sans-serif;letter-spacing:.12em;color:var(--q);text-transform:uppercase;margin-bottom:6px}
+    .field{position:relative}
+    input,select{width:100%;font:700 16px/1.2 M,monospace;color:var(--tinta);background:#fff8e8;border:2px solid var(--marrom);border-radius:2px;padding:10px 10px;outline:none;box-shadow:inset 0 2px 3px rgba(58,39,26,.15)}
+    input:focus,select:focus{border-color:var(--laranja);box-shadow:inset 0 2px 3px rgba(58,39,26,.15),0 0 0 3px rgba(212,154,31,.35)}
+    input::placeholder{color:#a8977a;font-weight:400}
+    select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--marrom) 50%),linear-gradient(135deg,var(--marrom) 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+    .sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--ficha);border:2px solid var(--marrom);box-shadow:4px 5px 0 rgba(42,29,19,.3);max-height:300px;overflow:auto;display:none}
+    .sug.on{display:block}
+    .sug div{padding:9px 10px;border-bottom:1px dashed var(--linha);cursor:pointer;font-size:14px;line-height:1.25}
+    .sug div:last-child{border-bottom:0}
+    .sug div small{display:flex;justify-content:space-between;gap:8px;margin-top:2px;font-size:11px;color:var(--q)}
+    .sug div.act,.sug div:hover{background:#F3DFA8}
+    .sug .none{cursor:default;color:var(--q);font-size:13px}
+    .sel{display:none;margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--linha)}
+    .sel.on{display:block}
+    .sel .nm{font-weight:700;font-size:14px;line-height:1.25}
+    .sel .gp{font:600 10px/1 T,sans-serif;letter-spacing:.1em;color:var(--laranja);text-transform:uppercase;margin-bottom:4px}
+    .qrow{display:grid;grid-template-columns:96px 1fr;gap:8px;margin-top:10px}
+    .prev{margin-top:9px;font-size:12px;color:var(--q)}
+    .prev b{color:var(--tinta)}
+    .btn{display:block;width:100%;margin-top:12px;padding:12px;border:2px solid var(--marrom2);border-radius:3px;background:linear-gradient(180deg,#E2AE38,var(--mostarda));
+      font:600 15px/1 T,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 0 var(--marrom2);transition:transform .08s}
+    .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 0 0 var(--marrom2)}
+    .btn:disabled{opacity:.45;cursor:default}
+    /* registro */
+    .reg{background:var(--ficha);border:2px solid var(--marrom);border-radius:3px;box-shadow:3px 3px 0 rgba(42,29,19,.28)}
+    .reg .empty{padding:18px 12px;text-align:center;font-size:13px;color:var(--q)}
+    .ln{display:grid;grid-template-columns:1fr auto 26px;gap:8px;align-items:center;padding:9px 8px 9px 12px;border-bottom:1px dashed var(--linha)}
+    .ln:last-child{border-bottom:0}
+    .ln .n{font-size:13.5px;font-weight:700;line-height:1.2}
+    .ln .n small{display:block;font-weight:400;font-size:11.5px;color:var(--q);margin-top:2px}
+    .ln .v{font:400 19px/1 C,monospace;color:var(--laranja);text-align:right;white-space:nowrap}
+    .ln .x{width:26px;height:26px;border:1.5px solid var(--linha);background:transparent;border-radius:2px;color:var(--q);font-size:13px}
+    .ln .x:hover{border-color:var(--laranja);color:var(--laranja)}
+    .clear{display:none;margin:8px 0 0 auto;background:none;border:0;font:600 10.5px/1 T,sans-serif;letter-spacing:.12em;color:var(--q);text-transform:uppercase;text-decoration:underline}
+    .clear.on{display:block}
+    /* monitores */
+    .mons{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;padding:4px 4px 0}
+    .mon{position:relative;background:var(--crt);border-radius:9px;padding:9px 11px 8px;box-shadow:inset 0 0 10px #000,0 0 0 4px var(--moldura),0 0 0 6px var(--marrom2);overflow:hidden;color:var(--ambar);text-shadow:0 0 6px rgba(255,179,58,.55)}
+    .mon .k{font:400 15px/1 C,monospace;color:rgba(255,179,58,.62);text-transform:uppercase}
+    .mon .v{margin-top:4px;font:400 34px/1 C,monospace}
+    .mon .v small{font-size:18px;color:rgba(255,179,58,.7);margin-left:3px}
+    .mon.big{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between}
+    .mon.big .v{font-size:46px}
+    .dist{margin-top:20px}
+    .bar{display:flex;height:16px;border:2px solid var(--marrom2);border-radius:2px;overflow:hidden;background:#E7D7B2}
+    .bar i{display:block;height:100%;transition:width .3s}
+    .bar .p{background:var(--laranja)}.bar .c{background:var(--mostarda)}.bar .g{background:var(--marrom)}
+    .leg{display:flex;justify-content:space-between;margin-top:7px;font-size:12px}
+    .leg span::before{content:'';display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px;border:1px solid var(--marrom2)}
+    .leg .p::before{background:var(--laranja)}.leg .c::before{background:var(--mostarda)}.leg .g::before{background:var(--marrom)}
+    .fib{margin-top:8px;font-size:12px;color:var(--q)}
+    /* CTA */
+    .memo{position:relative;margin-top:30px;background:var(--ficha);border:2px solid var(--marrom);border-radius:3px;box-shadow:3px 3px 0 rgba(42,29,19,.28);padding:18px 14px 14px}
+    .memo::before{content:'';position:absolute;top:-8px;left:18px;width:54px;height:10px;border-radius:3px;background:linear-gradient(#cfcfcf,#9a9a9a)}
+    .memo h2{font:600 20px/1.15 T,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+    .memo p{margin-top:8px;font-size:13.5px;line-height:1.45}
+    .main{display:block;margin-top:14px;background:var(--crt);border-radius:9px;padding:13px 14px 11px;box-shadow:inset 0 0 12px #000,0 0 0 4px var(--moldura),0 0 0 6px var(--marrom2);position:relative;overflow:hidden;transition:transform .12s}
+    .main::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px);pointer-events:none}
+    .main .k{font:400 16px/1 C,monospace;color:rgba(255,179,58,.65)}
+    .main .t{margin-top:5px;font:400 26px/1 C,monospace;color:var(--ambar);text-shadow:0 0 8px rgba(255,179,58,.6);display:flex;justify-content:space-between}
+    .main:hover{transform:translateY(-2px)}
+    .alt{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:2px solid #B8955B;background:#fff8e8;border-radius:2px;font-size:13.5px;font-weight:700}
+    .alt .code{font:600 12px/1 T,sans-serif;color:var(--laranja);letter-spacing:.06em;border-right:1.5px solid var(--linha);padding-right:10px}
+    .alt small{display:block;font-weight:400;font-size:11.5px;color:var(--q)}
+    .alt::after{content:'▸';margin-left:auto;color:var(--laranja)}
+    .note{margin-top:26px;font-size:11px;line-height:1.5;color:var(--q)}
+    .foot{display:flex;justify-content:space-between;margin-top:14px;padding-top:9px;border-top:1.5px solid var(--linha);font:600 10px/1.4 T,sans-serif;letter-spacing:.1em;color:var(--q);text-transform:uppercase}
+    @keyframes blink{to{visibility:hidden}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header>
-    <div class="brand">SHARK SQUAD</div>
-    <h1>Calculadora de Calorias e Macros</h1>
-    <p>Busque um alimento, informe a quantidade e veja os valores nutricionais.<br>Dados da Tabela TACO — UNICAMP (referência oficial brasileira).</p>
-  </header>
-
-  <!-- SEARCH -->
-  <div class="search-block">
-    <label>Buscar alimento</label>
-    <div class="search-row">
-      <input type="text" id="search" placeholder="Ex: arroz branco, frango, ovo..." autocomplete="off">
-    </div>
-    <div id="suggestions"></div>
-    <div class="selected-food" id="selected-food"></div>
-    <div class="qty-row">
-      <input type="number" id="qty" placeholder="100" min="1" max="2000" value="100">
-      <span class="qty-label">gramas</span>
-      <button class="btn-add" id="btn-add" disabled>+ Adicionar</button>
-    </div>
-  </div>
-
-  <!-- LIST -->
-  <div class="list-header">
-    <h2>Refeição</h2>
-    <button class="btn-clear" id="btn-clear">Limpar tudo</button>
-  </div>
-  <div id="food-list"><div class="empty-state">Nenhum alimento adicionado ainda.</div></div>
-
-  <!-- TOTALS -->
-  <div class="totals" id="totals" style="display:none">
-    <h3>Total do dia</h3>
-    <div class="total-kcal" id="total-kcal">0 <span>kcal</span></div>
-    <div class="macros-grid">
-      <div class="macro-card prot">
-        <div class="val" id="total-prot">0g</div>
-        <div class="lbl">Proteína</div>
+  <main class="doc">
+    <header class="console">
+      <a class="back" href="https://sharksquad.com.br/">◂ Shark Squad</a>
+      <div class="row">
+        <div class="tv"><div class="scr"><img src="img/favicon.svg" alt=""></div></div>
+        <div class="brand">
+          <div class="d">Divisão de Nutrição</div>
+          <h1>Calculadora<br>de macros</h1>
+          <div class="o">Calorias · Proteína · Carbo · Gordura</div>
+        </div>
       </div>
-      <div class="macro-card carb">
-        <div class="val" id="total-carb">0g</div>
-        <div class="lbl">Carboidrato</div>
+      <div class="crt"><span class="k">BASE ▸</span> <span id="status">carregando…</span><span class="cur"></span></div>
+    </header>
+
+    <div class="body">
+      <div class="sec"><b>SEÇ. 01</b><span>Registrar alimento</span></div>
+      <div class="ficha">
+        <label class="lbl" for="q">Alimento</label>
+        <div class="field">
+          <input id="q" type="search" placeholder="Ex.: arroz, ovo, banana…" autocomplete="off" disabled>
+          <div class="sug" id="sug" role="listbox"></div>
+        </div>
+        <div class="sel" id="sel">
+          <div class="gp" id="selG"></div>
+          <div class="nm" id="selN"></div>
+          <div class="qrow">
+            <div><label class="lbl" for="qty">Qtd.</label><input id="qty" type="number" inputmode="decimal" min="0" step="any" value="100"></div>
+            <div><label class="lbl" for="un">Medida</label><select id="un"></select></div>
+          </div>
+          <div class="prev" id="prev"></div>
+          <button class="btn" id="add" type="button">Adicionar ao registro</button>
+        </div>
       </div>
-      <div class="macro-card fat">
-        <div class="val" id="total-fat">0g</div>
-        <div class="lbl">Gordura</div>
+
+      <div class="sec"><b>SEÇ. 02</b><span>Registro</span><em id="cnt"></em></div>
+      <div class="reg" id="reg"><div class="empty">Nenhum alimento registrado ainda.</div></div>
+      <button class="clear" id="clr" type="button">Limpar registro</button>
+
+      <div class="sec"><b>SEÇ. 03</b><span>Totais</span></div>
+      <div class="mons">
+        <div class="mon big"><div class="k">Energia</div><div class="v"><span id="tK">0</span><small>kcal</small></div></div>
+        <div class="mon"><div class="k">Proteína</div><div class="v"><span id="tP">0</span><small>g</small></div></div>
+        <div class="mon"><div class="k">Carboidrato</div><div class="v"><span id="tC">0</span><small>g</small></div></div>
+        <div class="mon"><div class="k">Gordura</div><div class="v"><span id="tG">0</span><small>g</small></div></div>
+        <div class="mon"><div class="k">Fibra</div><div class="v"><span id="tF">0</span><small>g</small></div></div>
       </div>
+      <div class="dist">
+        <span class="lbl">Distribuição das calorias</span>
+        <div class="bar"><i class="p" id="bP"></i><i class="c" id="bC"></i><i class="g" id="bG"></i></div>
+        <div class="leg"><span class="p" id="lP">Prot. 0%</span><span class="c" id="lC">Carbo 0%</span><span class="g" id="lG">Gord. 0%</span></div>
+      </div>
+
+      <section class="memo">
+        <span class="lbl">Próximo passo</span>
+        <h2>Número sozinho não muda rotina.</h2>
+        <p>Saber o que você come é o começo. Eu te ajudo a transformar isso numa rotina que cabe na sua vida.</p>
+        <a class="main" href="https://sharksquad.com.br/acompanhamento.html">
+          <div class="k">CONSULTORIA ▸</div>
+          <div class="t"><span>SHARK SQUAD</span><span>▶</span></div>
+        </a>
+        <a class="alt" href="https://wa.me/5521995289859?text=Ol%C3%A1%20Jo%C3%A3o%2C%20usei%20a%20calculadora%20de%20macros%20e%20quero%20entender%20se%20minha%20alimenta%C3%A7%C3%A3o%20est%C3%A1%20alinhada%20com%20meu%20objetivo." target="_blank" rel="noopener">
+          <span class="code">W-01</span><span>Entender meus números<small>Falar com o João no WhatsApp</small></span>
+        </a>
+      </section>
+
+      <p class="note">Valores por porção calculados a partir da Tabela Brasileira de Composição de Alimentos (TACO, 4ª ed., NEPA/UNICAMP). Medidas caseiras são aproximadas. Ferramenta educativa: não substitui avaliação com nutricionista.</p>
+      <div class="foot"><span>Formulário SS-CALC/01</span><span>Keep moving</span></div>
     </div>
-  </div>
-
-  <!-- CTA -->
-  <div class="cta-box">
-    <p>Saber o que você come é o primeiro passo.<br><strong>Mas saber se esses números estão alinhados com o seu objetivo é outro nível.</strong></p>
-    <a class="btn-cta" href="https://wa.me/5521995289859?text=Ol%C3%A1%20Jo%C3%A3o%2C%20usei%20a%20calculadora%20de%20macros%20e%20quero%20entender%20se%20minha%20alimenta%C3%A7%C3%A3o%20est%C3%A1%20alinhada%20com%20meu%20objetivo." target="_blank">Entender meus números →</a>
-  </div>
-
-  <div class="footer-note">
-    Dados baseados na Tabela TACO 4ª edição — NEPA/UNICAMP com apoio do Ministério da Saúde.<br>
-    Valores por 100g de porção comestível. Esta calculadora tem caráter educacional e não substitui avaliação nutricional profissional.
-  </div>
-
-</div>
+  </main>
 
 <script>
-// BASE TACO — 120 alimentos mais consumidos (valores por 100g)
-// Fonte: TACO 4ª edição, NEPA/UNICAMP
-// Formato: [nome, kcal, proteína(g), carboidrato(g), gordura(g)]
-const TACO = [
-  ["Arroz branco cozido", 128, 2.5, 28.1, 0.2],
-  ["Arroz integral cozido", 124, 2.6, 25.8, 1.0],
-  ["Feijão preto cozido", 77, 4.5, 14.0, 0.5],
-  ["Feijão carioca cozido", 76, 4.8, 13.6, 0.5],
-  ["Lentilha cozida", 93, 6.3, 15.6, 0.5],
-  ["Grão-de-bico cozido", 129, 5.0, 24.8, 2.1],
-  ["Frango peito grelhado", 163, 31.5, 0.0, 3.2],
-  ["Frango coxa cozida", 149, 14.8, 0.0, 9.7],
-  ["Carne bovina patinho cozido", 219, 30.7, 0.0, 10.5],
-  ["Carne bovina acém cozido", 246, 26.7, 0.0, 15.1],
-  ["Carne bovina alcatra grelhada", 214, 28.3, 0.0, 10.7],
-  ["Carne bovina filé mignon grelhado", 186, 29.1, 0.0, 7.3],
-  ["Ovo de galinha inteiro cozido", 146, 13.3, 0.6, 9.5],
-  ["Ovo de galinha clara cozida", 52, 11.0, 0.8, 0.0],
-  ["Ovo de galinha gema cozida", 322, 15.9, 1.0, 28.1],
-  ["Salmão grelhado", 183, 23.8, 0.0, 9.4],
-  ["Atum em água escorrido", 113, 25.5, 0.0, 0.7],
-  ["Tilápia cozida", 96, 20.1, 0.0, 1.7],
-  ["Sardinha assada", 227, 27.0, 0.0, 12.8],
-  ["Camarão cozido", 105, 22.4, 0.0, 1.7],
-  ["Leite integral", 61, 3.2, 4.5, 3.3],
-  ["Leite desnatado", 35, 3.4, 4.9, 0.2],
-  ["Iogurte integral", 66, 3.7, 4.9, 3.3],
-  ["Iogurte desnatado", 43, 4.1, 6.3, 0.2],
-  ["Queijo mussarela", 315, 21.9, 2.7, 24.1],
-  ["Queijo cottage", 97, 12.5, 3.5, 3.9],
-  ["Queijo minas frescal", 264, 17.4, 3.0, 20.2],
-  ["Requeijão cremoso", 240, 8.4, 5.2, 21.0],
-  ["Whey protein concentrado", 380, 75.0, 8.0, 6.0],
-  ["Batata inglesa cozida", 52, 1.2, 11.9, 0.1],
-  ["Batata doce cozida", 77, 0.9, 18.4, 0.1],
-  ["Mandioca cozida", 125, 0.6, 30.1, 0.1],
-  ["Macarrão cozido", 130, 4.3, 26.9, 0.5],
-  ["Pão francês", 300, 8.0, 58.6, 3.1],
-  ["Pão integral", 253, 8.1, 47.2, 3.3],
-  ["Aveia em flocos", 394, 13.9, 66.6, 8.5],
-  ["Granola", 436, 9.0, 67.0, 16.0],
-  ["Tapioca crua", 345, 0.2, 85.6, 0.1],
-  ["Banana prata", 98, 1.3, 26.0, 0.1],
-  ["Banana nanica", 92, 1.4, 23.8, 0.1],
-  ["Maçã com casca", 56, 0.3, 15.2, 0.1],
-  ["Mamão formosa", 45, 0.5, 11.8, 0.1],
-  ["Manga tommy", 64, 0.9, 16.7, 0.3],
-  ["Laranja pera", 37, 1.0, 8.9, 0.1],
-  ["Uva itália", 68, 1.0, 17.5, 0.5],
-  ["Abacate", 96, 1.2, 6.0, 8.4],
-  ["Morango", 30, 0.8, 7.1, 0.3],
-  ["Abacaxi", 48, 0.9, 12.3, 0.1],
-  ["Melancia", 33, 0.7, 7.9, 0.4],
-  ["Melão", 29, 0.8, 6.4, 0.2],
-  ["Alface crespa crua", 11, 1.3, 1.7, 0.2],
-  ["Alface americana crua", 11, 1.3, 1.7, 0.2],
-  ["Tomate cru", 15, 1.1, 3.1, 0.2],
-  ["Cenoura crua", 34, 1.3, 7.7, 0.2],
-  ["Chuchu cozido", 15, 0.6, 3.5, 0.1],
-  ["Abobrinha cozida", 10, 0.9, 1.8, 0.1],
-  ["Brócolis cozido", 25, 2.9, 3.0, 0.6],
-  ["Couve refogada", 36, 2.5, 4.5, 1.2],
-  ["Espinafre cozido", 28, 3.0, 3.7, 0.6],
-  ["Cebola crua", 34, 1.2, 7.7, 0.2],
-  ["Pimentão verde cru", 21, 1.3, 4.4, 0.2],
-  ["Pepino cru", 13, 0.7, 2.9, 0.1],
-  ["Beterraba cozida", 43, 1.5, 9.5, 0.1],
-  ["Milho cozido", 74, 2.1, 16.3, 1.3],
-  ["Ervilha em conserva", 44, 3.0, 7.1, 0.4],
-  ["Palmito em conserva", 28, 2.4, 3.9, 0.5],
-  ["Azeite de oliva extravirgem", 884, 0.0, 0.0, 100.0],
-  ["Óleo de soja", 884, 0.0, 0.0, 100.0],
-  ["Manteiga com sal", 736, 0.4, 0.0, 83.2],
-  ["Margarina", 723, 0.2, 0.6, 80.0],
-  ["Açúcar refinado", 394, 0.0, 99.5, 0.0],
-  ["Mel", 309, 0.3, 84.0, 0.0],
-  ["Chocolate meio amargo 70%", 567, 7.0, 42.0, 44.0],
-  ["Chocolate ao leite", 545, 7.7, 57.8, 32.6],
-  ["Amendoim torrado sem sal", 592, 24.4, 20.4, 47.5],
-  ["Castanha do Pará", 643, 14.3, 15.1, 63.5],
-  ["Castanha de caju torrada", 570, 17.4, 32.7, 42.2],
-  ["Amêndoa", 579, 21.1, 19.7, 48.4],
-  ["Nozes", 620, 14.3, 13.5, 59.4],
-  ["Pasta de amendoim integral", 576, 25.1, 20.3, 46.5],
-  ["Quinoa cozida", 120, 4.4, 21.3, 1.9],
-  ["Grão-de-bico cozido", 164, 8.9, 27.4, 2.6],
-  ["Soja cozida", 141, 12.5, 8.4, 7.7],
-  ["Tofu", 76, 8.1, 1.9, 4.8],
-  ["Carne moída bovina cozida", 200, 24.4, 0.0, 11.1],
-  ["Linguiça de frango grelhada", 179, 14.8, 0.0, 13.6],
-  ["Presunto cozido", 109, 15.2, 2.3, 4.5],
-  ["Peito de peru defumado", 109, 18.2, 2.3, 3.1],
-  ["Bacon frito", 541, 11.6, 1.0, 55.1],
-  ["Salsicha cozida", 227, 11.5, 2.3, 19.7],
-  ["Pizza mussarela fatia", 263, 10.5, 32.0, 10.4],
-  ["Hambúrguer bovino grelhado", 245, 23.5, 0.0, 16.5],
-  ["Batata frita", 272, 3.3, 35.7, 13.5],
-  ["Coca-cola", 42, 0.0, 10.6, 0.0],
-  ["Suco de laranja natural", 38, 0.9, 9.1, 0.1],
-  ["Café sem açúcar", 2, 0.3, 0.3, 0.0],
-  ["Cerveja", 46, 0.3, 3.6, 0.0],
-  ["Vinho tinto seco", 85, 0.1, 2.7, 0.0],
-  ["Biscoito salgado", 461, 8.5, 66.7, 18.4],
-  ["Biscoito recheado", 483, 5.3, 69.8, 21.3],
-  ["Arroz à grega cozido", 137, 2.7, 28.8, 1.5],
-  ["Maionese", 659, 1.4, 3.8, 70.6],
-  ["Mostarda", 67, 4.0, 5.8, 3.3],
-  ["Ketchup", 96, 1.5, 22.9, 0.2],
-  ["Molho shoyu", 49, 4.9, 5.6, 0.1],
-  ["Farinha de trigo integral", 333, 13.5, 67.1, 2.5],
-  ["Farinha de aveia", 394, 13.9, 66.6, 8.5],
-  ["Proteína de soja texturizada seca", 336, 50.0, 28.0, 1.2],
-  ["Cream cheese", 274, 6.5, 3.8, 26.4],
-  ["Creme de leite", 228, 2.3, 3.3, 23.0],
-  ["Leite de coco", 185, 1.8, 4.1, 19.0],
-  ["Tempero caseiro", 15, 0.5, 2.5, 0.3],
-];
+(() => {
+  const $ = id => document.getElementById(id);
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const fmt = (n, d = 0) => n.toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const KEY = 'ss-calc-registro';
+  let BASE = [], BYID = {}, MED = {}, cur = null, hits = [], act = -1;
+  let reg = [];
+  try { reg = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
 
-let selectedFood = null;
-let foods = [];
+  Promise.all([fetch('data/taco.json').then(r => r.json()), fetch('data/medidas.json').then(r => r.json())])
+    .then(([t, m]) => {
+      BASE = t.itens.map(r => ({id: r[0], nome: r[1], grupo: r[2], kcal: r[3], prot: r[4], carb: r[5], lip: r[6], fibra: r[7], k: norm(r[1])}));
+      BASE.forEach(f => BYID[f.id] = f);
+      MED = m.medidas || {};
+      $('status').textContent = BASE.length + ' alimentos (TACO)';
+      $('q').disabled = false;
+      render();
+    })
+    .catch(() => { $('status').textContent = 'erro ao carregar'; });
 
-const searchEl = document.getElementById('search');
-const sugEl = document.getElementById('suggestions');
-const selectedFoodEl = document.getElementById('selected-food');
-const qtyEl = document.getElementById('qty');
-const btnAdd = document.getElementById('btn-add');
-const foodList = document.getElementById('food-list');
-const totalsEl = document.getElementById('totals');
-const btnClear = document.getElementById('btn-clear');
-
-function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
-
-searchEl.addEventListener('input', () => {
-  const q = norm(searchEl.value.trim());
-  selectedFood = null;
-  selectedFoodEl.style.display = 'none';
-  btnAdd.disabled = true;
-
-  if (q.length < 2) { sugEl.style.display = 'none'; return; }
-
-  const hits = TACO.filter(f => norm(f[0]).includes(q)).slice(0, 10);
-  if (!hits.length) { sugEl.style.display = 'none'; return; }
-
-  sugEl.innerHTML = hits.map((f,i) =>
-    `<div class="sug-item" data-i="${TACO.indexOf(f)}">${f[0]} <span>${f[1]} kcal/100g</span></div>`
-  ).join('');
-  sugEl.style.display = 'block';
-
-  sugEl.querySelectorAll('.sug-item').forEach(el => {
-    el.onclick = () => {
-      const idx = parseInt(el.dataset.i);
-      selectedFood = TACO[idx];
-      searchEl.value = selectedFood[0];
-      sugEl.style.display = 'none';
-      selectedFoodEl.textContent = `✓ ${selectedFood[0]}`;
-      selectedFoodEl.style.display = 'block';
-      btnAdd.disabled = false;
-      qtyEl.focus();
-    };
-  });
-});
-
-document.addEventListener('click', e => {
-  if (!sugEl.contains(e.target) && e.target !== searchEl) sugEl.style.display = 'none';
-});
-
-btnAdd.onclick = addFood;
-qtyEl.addEventListener('keydown', e => { if (e.key === 'Enter') addFood(); });
-
-function addFood() {
-  if (!selectedFood) return;
-  const qty = parseFloat(qtyEl.value) || 100;
-  const f = selectedFood;
-  const mult = qty / 100;
-  foods.push({
-    name: f[0],
-    qty,
-    kcal: f[1] * mult,
-    prot: f[2] * mult,
-    carb: f[3] * mult,
-    fat: f[4] * mult,
-  });
-  renderList();
-  searchEl.value = '';
-  selectedFood = null;
-  selectedFoodEl.style.display = 'none';
-  btnAdd.disabled = true;
-  qtyEl.value = 100;
-  searchEl.focus();
-}
-
-function renderList() {
-  if (!foods.length) {
-    foodList.innerHTML = '<div class="empty-state">Nenhum alimento adicionado ainda.</div>';
-    totalsEl.style.display = 'none';
-    return;
+  function search(q) {
+    const words = norm(q).split(/[\s,]+/).filter(Boolean);
+    if (!words.length) return [];
+    const out = [];
+    for (const f of BASE) {
+      if (!words.every(w => f.k.includes(w))) continue;
+      let s = 0;
+      if (f.k.startsWith(words[0])) s -= 10;
+      if (/\bcru\b|\bcrua\b/.test(f.k)) s += 2;          // cozidos/prontos primeiro
+      if (MED['taco:' + f.id]) s -= 1;                   // tem medida caseira
+      s += f.k.length / 100;
+      out.push([s, f]);
+    }
+    return out.sort((a, b) => a[0] - b[0]).slice(0, 12).map(x => x[1]);
   }
 
-  foodList.innerHTML = foods.map((f,i) => `
-    <div class="food-item">
-      <div class="food-item-info">
-        <div class="food-item-name">${f.name} <span style="color:var(--gray);font-weight:400;">(${f.qty}g)</span></div>
-        <div class="food-item-macros">P: ${f.prot.toFixed(1)}g &nbsp;·&nbsp; C: ${f.carb.toFixed(1)}g &nbsp;·&nbsp; G: ${f.fat.toFixed(1)}g</div>
-      </div>
-      <div class="food-item-kcal">${Math.round(f.kcal)} kcal</div>
-      <button class="btn-remove" onclick="removeFood(${i})">×</button>
-    </div>
-  `).join('');
+  function showSug() {
+    const q = $('q').value.trim();
+    const box = $('sug');
+    if (q.length < 2) { box.classList.remove('on'); return; }
+    hits = search(q); act = -1;
+    box.innerHTML = hits.length
+      ? hits.map((f, i) => `<div role="option" data-i="${i}">${f.nome}<small><span>${f.grupo}</span><span>${fmt(f.kcal)} kcal/100 g</span></small></div>`).join('')
+      : '<div class="none">Nada encontrado. Tente outra palavra.</div>';
+    box.classList.add('on');
+  }
 
-  const tot = foods.reduce((acc,f) => {
-    acc.kcal += f.kcal; acc.prot += f.prot; acc.carb += f.carb; acc.fat += f.fat; return acc;
-  }, {kcal:0, prot:0, carb:0, fat:0});
+  function pick(f) {
+    cur = f;
+    $('sug').classList.remove('on');
+    $('q').value = f.nome;
+    $('selG').textContent = f.grupo;
+    $('selN').textContent = f.nome;
+    const meds = MED['taco:' + f.id] || [];
+    $('un').innerHTML = '<option value="1">gramas</option>' + meds.map(([n, g]) => `<option value="${g}">${n} (${fmt(g)} g)</option>`).join('');
+    if (meds.length) { $('un').value = String(meds[0][1]); $('qty').value = 1; } else { $('qty').value = 100; }
+    $('sel').classList.add('on');
+    preview();
+    $('qty').focus(); $('qty').select();
+  }
 
-  document.getElementById('total-kcal').innerHTML = `${Math.round(tot.kcal)} <span>kcal</span>`;
-  document.getElementById('total-prot').textContent = tot.prot.toFixed(1)+'g';
-  document.getElementById('total-carb').textContent = tot.carb.toFixed(1)+'g';
-  document.getElementById('total-fat').textContent = tot.fat.toFixed(1)+'g';
-  totalsEl.style.display = 'block';
-}
+  function grams() {
+    const q = parseFloat(String($('qty').value).replace(',', '.')) || 0;
+    return q * parseFloat($('un').value);
+  }
 
-function removeFood(i) {
-  foods.splice(i,1);
-  renderList();
-}
+  function preview() {
+    if (!cur) return;
+    const g = grams(), m = g / 100;
+    $('prev').innerHTML = `${fmt(g)} g → <b>${fmt(cur.kcal * m)} kcal</b> · P ${fmt(cur.prot * m, 1)} · C ${fmt(cur.carb * m, 1)} · G ${fmt(cur.lip * m, 1)}`;
+    $('add').disabled = g <= 0;
+  }
 
-btnClear.onclick = () => {
-  foods = [];
-  renderList();
-};
+  function add() {
+    if (!cur) return;
+    const g = grams(); if (g <= 0) return;
+    const un = $('un'), q = parseFloat(String($('qty').value).replace(',', '.'));
+    const desc = un.value === '1' ? `${fmt(g)} g` : `${fmt(q, q % 1 ? 1 : 0)} × ${un.options[un.selectedIndex].text.replace(/ \(.*\)$/, '')} · ${fmt(g)} g`;
+    reg.push({id: cur.id, g, desc});
+    save(); render();
+    cur = null; $('q').value = ''; $('sel').classList.remove('on'); $('q').focus();
+  }
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(reg)); } catch (e) {} }
+
+  function render() {
+    const t = {kcal: 0, prot: 0, carb: 0, lip: 0, fibra: 0};
+    const rows = [];
+    reg.forEach((r, i) => {
+      const f = BYID[r.id]; if (!f) return;
+      const m = r.g / 100;
+      for (const k in t) t[k] += (f[k] || 0) * m;
+      rows.push(`<div class="ln"><div class="n">${f.nome}<small>${r.desc} · P ${fmt(f.prot * m, 1)} · C ${fmt(f.carb * m, 1)} · G ${fmt(f.lip * m, 1)}</small></div><div class="v">${fmt(f.kcal * m)} kcal</div><button class="x" data-i="${i}" aria-label="Remover">✕</button></div>`);
+    });
+    $('reg').innerHTML = rows.length ? rows.join('') : '<div class="empty">Nenhum alimento registrado ainda.</div>';
+    $('cnt').textContent = rows.length ? rows.length + (rows.length > 1 ? ' itens' : ' item') : '';
+    $('clr').classList.toggle('on', rows.length > 0);
+    $('tK').textContent = fmt(t.kcal);
+    $('tP').textContent = fmt(t.prot, 1);
+    $('tC').textContent = fmt(t.carb, 1);
+    $('tG').textContent = fmt(t.lip, 1);
+    $('tF').textContent = fmt(t.fibra, 1);
+    const kp = t.prot * 4, kc = t.carb * 4, kg = t.lip * 9, sum = kp + kc + kg;
+    const pct = v => sum ? Math.round(v / sum * 100) : 0;
+    $('bP').style.width = pct(kp) + '%'; $('bC').style.width = pct(kc) + '%'; $('bG').style.width = pct(kg) + '%';
+    $('lP').textContent = 'Prot. ' + pct(kp) + '%'; $('lC').textContent = 'Carbo ' + pct(kc) + '%'; $('lG').textContent = 'Gord. ' + pct(kg) + '%';
+  }
+
+  $('q').addEventListener('input', () => { cur = null; $('sel').classList.remove('on'); showSug(); });
+  $('q').addEventListener('focus', () => { if (!cur) showSug(); });
+  $('q').addEventListener('keydown', e => {
+    const items = $('sug').querySelectorAll('[data-i]');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!items.length) return; e.preventDefault();
+      act = (act + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle('act', i === act));
+      items[act].scrollIntoView({block: 'nearest'});
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (hits.length) pick(hits[Math.max(act, 0)]);
+    } else if (e.key === 'Escape') $('sug').classList.remove('on');
+  });
+  $('sug').addEventListener('mousedown', e => {
+    const el = e.target.closest('[data-i]'); if (!el) return;
+    e.preventDefault(); pick(hits[+el.dataset.i]);
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.field')) $('sug').classList.remove('on'); });
+  $('qty').addEventListener('input', preview);
+  $('un').addEventListener('change', preview);
+  $('qty').addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+  $('add').addEventListener('click', add);
+  $('reg').addEventListener('click', e => {
+    const b = e.target.closest('.x'); if (!b) return;
+    reg.splice(+b.dataset.i, 1); save(); render();
+  });
+  $('clr').addEventListener('click', () => { reg = []; save(); render(); });
+})();
 </script>
 </body>
 </html>
